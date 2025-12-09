@@ -3,7 +3,7 @@ from bs4 import BeautifulSoup
 from duckduckgo_search import DDGS
 from textblob import TextBlob
 from typing import List, Dict, Any
-from gov_graph_system.config import SCOUT_PROMPT
+from ..config import SCOUT_PROMPT
 
 class ScoutAgent:
     """

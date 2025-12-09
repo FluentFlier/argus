@@ -2,7 +2,7 @@ import json
 from typing import List, Dict, Any
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
-from gov_graph_system.config import AD8_CATEGORIES, AUDITOR_PROMPT
+from ..config import AD8_CATEGORIES, AUDITOR_PROMPT
 
 class AuditorAgent:
     """
