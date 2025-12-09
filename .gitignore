@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+node_modules/
+.next/
+.DS_Store
+dist/
+build/
+*.so
+.idea/
+.vscode/
+gov_graph_system/data/references/*
+!gov_graph_system/data/references/.gitkeep

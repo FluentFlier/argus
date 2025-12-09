@@ -1,0 +1,16 @@
+langgraph
+langchain
+langchain-community
+streamlit
+scikit-learn
+pandas
+beautifulsoup4
+duckduckgo-search
+chromadb
+textblob
+pypdf
+openai
+tiktoken
+fastapi
+uvicorn
+python-multipart
