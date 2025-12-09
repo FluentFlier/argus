@@ -2,42 +2,92 @@ import streamlit as st
 import sys
 import os
 
-# Ensure we can import modules
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# Add the current directory to path so we can import backend
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-try:
-    from gov_graph_system.graph import app_graph
-except ImportError:
-    # Use relative import if running directly from folder
-    from graph import app_graph
+from backend.graph import app_graph
 
-st.set_page_config(page_title="Governance Intelligence Platform", layout="wide")
+st.set_page_config(page_title="Argus Intelligence", layout="wide", page_icon="🛡️")
 
-st.title("🛰️ Multi-Agent Governance Intelligence Platform")
-st.markdown("### AD-8 Analysis | NFI-lite Sentiment | CMI-lite Matching")
+# --- ARGUS THEME CSS ---
+st.markdown("""
+<style>
+    /* Dark Mode Global Overrides */
+    .stApp {
+        background-color: #020617;
+        color: #e2e8f0;
+    }
+    
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background-color: #0f172a;
+        border-right: 1px solid #1e293b;
+    }
+    
+    /* Headings */
+    h1, h2, h3 {
+        color: #fff !important;
+        font-family: 'Helvetica Neue', sans-serif;
+    }
+    h1 span {
+        color: #22d3ee; /* Cyan-400 */
+    }
+    
+    /* Metrics */
+    [data-testid="stMetricValue"] {
+        color: #22d3ee !important;
+    }
+    
+    /* Buttons */
+    .stButton button {
+        background-color: #0891b2;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+    .stButton button:hover {
+        background-color: #06b6d4;
+    }
+    
+    /* Cards/Expander */
+    .streamlit-expanderHeader {
+        background-color: #1e293b;
+        color: white;
+    }
+</style>
+""", unsafe_allow_html=True)
 
-# Sidebar inputs
-st.sidebar.header("Input Configuration")
-project_topic = st.sidebar.text_input("Project Topic", "Space Policy Development")
-uploaded_file = st.sidebar.file_uploader("Upload Policy Document", type=["txt", "pdf"])
+# --- HEADER ---
+st.title("ARGUS INTELLIGENCE")
+st.markdown("### **Multi-Agent Governance & Narrative Intelligence**")
+st.markdown("---")
 
-if st.sidebar.button("Run Analysis"):
+# --- SIDEBAR ---
+with st.sidebar:
+    st.header("Mission Configuration")
+    project_topic = st.text_input("Target Topic / Scope", "Space Policy Development")
+    uploaded_file = st.file_uploader("Upload Policy Intelligence (PDF/TXT)", type=["txt", "pdf"])
+    
+    st.markdown("---")
+    st.caption("System Status: **ONLINE**")
+    st.caption("Agent Net: **ACTIVE**")
+
+# --- MAIN LOGIC ---
+if st.button("INITIATE SCAN", type="primary"):
+    # Input Processing
     if not uploaded_file and not project_topic:
-        st.error("Please provide a topic or upload a file.")
+        st.error("❌ Mission Aborted: No Intelligence Provided.")
     else:
-        # Prepare Input
         input_text = ""
         if uploaded_file is not None:
-            # Simple text read for now
             try:
                 input_text = uploaded_file.read().decode("utf-8")
             except:
-                input_text = "Simulated text content from PDF..."
+                input_text = "Simulated extracted text from PDF..."
         else:
-            input_text = f"Policy document regarding {project_topic} with budget: $100,000 and staff: 10."
+            input_text = f"Policy document regarding {project_topic}."
 
-        st.info("Initializing Agents...")
-        
         # Initial State
         initial_state = {
             "input_text": input_text,
@@ -48,41 +98,53 @@ if st.sidebar.button("Run Analysis"):
             "match_score": 0.0
         }
 
-        # Run Graph
-        with st.spinner("Agents working..."):
+        with st.status("🚀 Agents Deploying...", expanded=True) as status:
+            st.write("📡 Auditor Agent: Scanning for AD-8 Hooks...")
+            # In a real async UI we'd stream this, here we wait
             try:
                 result = app_graph.invoke(initial_state)
+                st.write("🌍 Scout Agent: Analyzing Narrative Landscape...")
+                st.write("⚙️ CMI Engine: Calculating Capability Fit...")
+                status.update(label="✅ Scan Complete", state="complete", expanded=False)
                 
-                # Display Results
-                col1, col2 = st.columns(2)
+                # --- RESULTS DASHBOARD ---
+                st.markdown("## Intelligence Report")
                 
+                # Top Level Metrics
+                col1, col2, col3 = st.columns(3)
                 with col1:
-                    st.subheader("🔍 AD-8 Policy Analysis (Auditor)")
+                    st.metric("CMI Match Score", f"{result['match_score']:.0f}/100")
+                with col2:
+                    st.metric("Evidence Count", len(result['ad8_evidence']))
+                with col3:
+                    sent = result['scout_report'].get('overall_sentiment', 0)
+                    st.metric("Narrative Sentiment", f"{sent:.2f}")
+
+                # Detailed Views
+                col_left, col_right = st.columns([2, 1])
+                
+                with col_left:
+                    st.subheader("📄 AD-8 Policy Analysis")
                     if result["ad8_evidence"]:
                         for item in result["ad8_evidence"]:
-                            st.write(f"**{item.get('Hook')}**: {item.get('Quote')}")
+                            with st.expander(f"{item.get('Hook')} (Page {item.get('Citation')})"):
+                                st.markdown(f"> *{item.get('Quote')}*")
                     else:
-                        st.write("No specific AD-8 evidence found or LLM not configured.")
+                        st.info("No specific hooks found.")
 
-                    st.subheader("📊 CMI-lite Match Score")
-                    score = result["match_score"]
-                    st.metric(label="Capability Fit", value=f"{score:.1f}/100")
+                with col_right:
+                    st.subheader("🌐 Narrative Scout")
+                    report = result['scout_report']
+                    st.markdown(f"**Topic**: {report.get('topic')}")
+                    for art in report.get("articles", []):
+                        st.markdown(f"- [{art.get('title')}]({art.get('url')})")
+
+                # Features Dump
+                with st.expander("🛠 Raw Feature Data"):
                     st.json(result["features"])
 
-                with col2:
-                    st.subheader("🌍 NFI-lite Narrative Scout")
-                    report = result["scout_report"]
-                    st.write(f"**Topic**: {report.get('topic')}")
-                    st.write(f"**Overall Sentiment**: {report.get('overall_sentiment', 0):.2f}")
-                    
-                    st.markdown("#### News Sources")
-                    for art in report.get("articles", []):
-                        st.markdown(f"- [{art.get('title')}]({art.get('url')}) (Pol: {art['sentiment']['polarity']:.2f})")
-                        
             except Exception as e:
-                st.error(f"Error executing graph: {e}")
+                status.update(label="❌ System Failure", state="error")
+                st.error(f"Execution Error: {e}")
                 import traceback
                 st.code(traceback.format_exc())
-
-st.divider()
-st.caption("Powered by LangGraph & Scikit-Learn | System Version 1.0")

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .api import router
 
-app = FastAPI(title="Governance Intelligence API", version="1.0")
+app = FastAPI(title="Argus Intelligence API", version="1.0")
 
 app.add_middleware(
     CORSMiddleware,
